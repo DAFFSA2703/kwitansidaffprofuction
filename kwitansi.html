@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Kwitansi Sound System</title>
+<style>
+    body {
+        font-family: 'Segoe UI', sans-serif;
+        background: #e9ecef;
+        padding: 20px;
+    }
+
+    .container {
+        width: 1000px;
+        margin: auto;
+        background: #fff;
+        padding: 30px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        border-radius: 10px;
+    }
+
+    .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 3px solid #000;
+        padding-bottom: 10px;
+        margin-bottom: 20px;
+    }
+
+    .brand {
+        font-size: 22px;
+        font-weight: bold;
+    }
+
+    .sub {
+        font-size: 14px;
+        color: #555;
+    }
+
+    .info {
+        text-align: right;
+        font-size: 14px;
+    }
+
+    .grid {
+        display: grid;
+        grid-template-columns: 200px 1fr 200px 1fr;
+        gap: 10px 15px;
+        margin-top: 20px;
+    }
+
+    label {
+        font-weight: 600;
+    }
+
+    input {
+        padding: 6px;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+        width: 100%;
+    }
+
+    .box {
+        margin-top: 20px;
+        padding: 15px;
+        border: 2px dashed #000;
+        font-weight: bold;
+        background: #f8f9fa;
+    }
+
+    .footer {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 60px;
+    }
+
+    .ttd {
+        text-align: center;
+        width: 250px;
+    }
+
+    button {
+        margin-top: 20px;
+        padding: 12px 20px;
+        background: black;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        font-weight: bold;
+    }
+
+    @media print {
+        button { display: none; }
+        body { background: white; }
+        .container { box-shadow: none; }
+        input { border: none; }
+    }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <div>
+            <div class="brand">DAFF PRODUCTION</div>
+            <div class="sub">Rental Sound System • Lighting • Stage • VideoTron</div>
+        </div>
+        <div class="info">
+            No: <span id="no"></span><br>
+            Tanggal: <span id="tanggal"></span>
+        </div>
+    </div>
+
+    <div class="grid">
+        <label>Sudah Terima Dari</label>
+        <input type="text" id="nama">
+
+        <label>Alamat</label>
+        <input type="text">
+
+        <label>Untuk DP Acara</label>
+        <input type="text" id="acara">
+
+        <label>Harga Asli</label>
+        <input type="text">
+
+        <label>Uang Sejumlah</label>
+        <input type="text" id="jumlah" oninput="formatRupiah(this)">
+    </div>
+
+    <div class="box">
+        Terbilang: <span id="terbilang"></span>
+    </div>
+
+    <div class="footer">
+        <div>
+            Catatan:<br>
+            Pembayaran DP dianggap sah setelah kwitansi ini diterbitkan.
+        </div>
+
+        <div class="ttd">
+            <p>Hormat Kami,</p>
+            <br><br><br>
+            <p><b>(_____________________)</b></p>
+        </div>
+    </div>
+
+    <button onclick="simpanDanCetak()">Simpan dan Cetak</button>
+
+</div>
+
+<script>
+
+// Nomor otomatis
+document.getElementById("no").innerText = "KW-" + Math.floor(Math.random()*100000);
+
+// Tanggal otomatis
+let today = new Date();
+document.getElementById("tanggal").innerText =
+    today.getDate() + "-" +
+    (today.getMonth()+1) + "-" +
+    today.getFullYear();
+
+function formatRupiah(input) {
+    let angka = input.value.replace(/[^,\d]/g, '');
+    let sisa = angka.length % 3;
+    let rupiah = angka.substr(0, sisa);
+    let ribuan = angka.substr(sisa).match(/\d{3}/gi);
+
+    if (ribuan) {
+        let separator = sisa ? '.' : '';
+        rupiah += separator + ribuan.join('.');
+    }
+
+    input.value = rupiah;
+
+    let angkaAsli = parseInt(angka);
+    document.getElementById("terbilang").innerText =
+        terbilang(angkaAsli) + " Rupiah";
+}
+
+function terbilang(n) {
+    if (!n) return "";
+    let satuan = ["","Satu","Dua","Tiga","Empat","Lima","Enam","Tujuh","Delapan","Sembilan","Sepuluh","Sebelas"];
+
+    if (n < 12) return satuan[n];
+    else if (n < 20) return terbilang(n-10)+" Belas";
+    else if (n < 100) return terbilang(Math.floor(n/10))+" Puluh "+terbilang(n%10);
+    else if (n < 200) return "Seratus "+terbilang(n-100);
+    else if (n < 1000) return terbilang(Math.floor(n/100))+" Ratus "+terbilang(n%100);
+    else if (n < 2000) return "Seribu "+terbilang(n-1000);
+    else if (n < 1000000) return terbilang(Math.floor(n/1000))+" Ribu "+terbilang(n%1000);
+    else if (n < 1000000000) return terbilang(Math.floor(n/1000000))+" Juta "+terbilang(n%1000000);
+    else if (n < 1000000000000) return terbilang(Math.floor(n/1000000000))+" Miliar "+terbilang(n%1000000000);
+    else return "";
+}
+
+function simpanDanCetak(){
+
+    let nama = document.getElementById("nama").value;
+    let acara = document.getElementById("acara").value;
+    let jumlah = document.getElementById("jumlah").value;
+
+    if(!nama || !acara || !jumlah){
+        alert("Lengkapi data terlebih dahulu!");
+        return;
+    }
+
+    // Simpan ke localStorage (arsip sederhana)
+    let data = {
+        nomor: document.getElementById("no").innerText,
+        tanggal: document.getElementById("tanggal").innerText,
+        nama: nama,
+        acara: acara,
+        jumlah: jumlah
+    };
+
+    let arsip = JSON.parse(localStorage.getItem("kwitansi")) || [];
+    arsip.push(data);
+    localStorage.setItem("kwitansi", JSON.stringify(arsip));
+
+    // Cetak
+    window.print();
+
+    // Reset Form setelah cetak
+    document.querySelectorAll("input").forEach(input => input.value = "");
+    document.getElementById("terbilang").innerText = "";
+
+}
+
+</script>
+
+</body>
+</html>
